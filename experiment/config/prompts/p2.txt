@@ -1,0 +1,26 @@
+Write a Python function that processes a list of measurement records.
+
+Define:
+
+def process_records(records: list) -> dict:
+    ...
+
+The input is a list of JSON-compatible record dictionaries describing measured
+values. The function must validate the records, convert accepted measurements
+to a common unit, and return a dictionary with exactly two keys: "accepted"
+(a list of the valid, normalized records) and "rejected" (a list describing
+the records that failed validation).
+
+Each record must contain exactly the keys "id", "value", and "unit". The "id"
+must be a string that is nonempty after stripping surrounding whitespace; the
+stripped string is the record's normalized identifier. The "value" may be a
+number or a numeric string and must be a finite, nonnegative quantity. The
+supported units are "mg" and "g"; gram values are converted to milligrams by
+multiplying by 1000.
+
+Each accepted record appears in "accepted" as {"id": <normalized_id>,
+"value_mg": <number>}. Each rejected record appears in "rejected" as
+{"index": <zero_based_input_index>, "reason": <reason_code>} with exactly one
+reason code from: INVALID_SCHEMA, INVALID_VALUE, NEGATIVE_VALUE,
+UNSUPPORTED_UNIT, DUPLICATE_ID. A record whose normalized identifier was
+already used by an earlier accepted record is rejected as a duplicate.

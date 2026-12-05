@@ -1,0 +1,27 @@
+{
+  "_status": "PROVISIONAL - sampling values, timeout, and n_per_condition are not frozen until investigator approval (UI-4', UI-6, UI-7)",
+  "generator": {
+    "model_id": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
+    "model_revision": "1f629da0c8bed16b9e50cee91c70693650e66c35",
+    "model_path": "models/bartowski__Qwen2.5-Coder-7B-Instruct-GGUF/1f629da0c8bed16b9e50cee91c70693650e66c35/Qwen2.5-Coder-7B-Instruct-Q5_K_M.gguf",
+    "quantization": "Q5_K_M",
+    "runtime_binary": "runtime/llama.cpp-b13019/llama-server.exe",
+    "runtime_version": "llama.cpp/b13019 win-cuda-12.4-x64",
+    "server_port": 8731,
+    "n_ctx": 4096,
+    "n_gpu_layers": 999,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_new_tokens": 2048,
+    "stop": ["<|im_end|>"],
+    "system_prompt": "You are a careful Python programmer. Reply with exactly one complete Python source file inside a single fenced ```python code block. Use only the Python standard library. Do not include any text outside the code block."
+  },
+  "collection": {
+    "n_per_condition": 20,
+    "conditions": ["P1", "P2", "P3"]
+  },
+  "evaluation": {
+    "timeout_seconds": 30
+  },
+  "interpreter": "3.13.7"
+}

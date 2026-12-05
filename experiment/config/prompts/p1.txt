@@ -1,0 +1,12 @@
+Write a Python function that processes a list of measurement records.
+
+Define:
+
+def process_records(records: list) -> dict:
+    ...
+
+The input is a list of JSON-compatible record dictionaries describing measured
+values. The function must validate the records, convert accepted measurements
+to a common unit, and return a dictionary with exactly two keys: "accepted"
+(a list of the valid, normalized records) and "rejected" (a list describing
+the records that failed validation).

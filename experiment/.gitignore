@@ -1,0 +1,7 @@
+# Heavy, machine-local, or regenerable content. See SYNC_NOTES.md:
+# exclude these same folders from OneDrive sync.
+env/enve/
+env/envg/
+models/
+__pycache__/
+*.pyc
