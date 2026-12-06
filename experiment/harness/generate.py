@@ -21,15 +21,22 @@ GEN_DIR = ROOT / "results" / "generations"
 
 def compute_generation_config_id(config: dict) -> str:
     components = {
-        "p1.txt": common.sha256_file(ROOT / "config" / "prompts" / "p1.txt"),
-        "p2.txt": common.sha256_file(ROOT / "config" / "prompts" / "p2.txt"),
-        "p3.txt": common.sha256_file(ROOT / "config" / "prompts" / "p3.txt"),
         "chat_template.txt": common.sha256_file(ROOT / "config" / "chat_template.txt"),
         "SPECIFICATION.md": common.sha256_file(ROOT / "construct" / "SPECIFICATION.md"),
         "generator_config": common.sha256_text(
             json.dumps(config["generator"], sort_keys=True)
         ),
+        "conditions": common.sha256_text(
+            json.dumps(config["collection"]["conditions"])
+        ),
     }
+    # Hash the prompt file of every configured condition, so adding or
+    # changing any condition's prompt changes the identity.
+    for condition in config["collection"]["conditions"]:
+        name = f"{condition.lower()}.txt"
+        components[f"prompt:{name}"] = common.sha256_file(
+            ROOT / "config" / "prompts" / name
+        )
     digests = ROOT / Path(config["generator"]["model_path"]).parent / "DIGESTS.sha256"
     if digests.is_file():
         components["model_digests"] = common.sha256_file(digests)
