@@ -1,7 +1,11 @@
-"""Phase 1: generation driver. ENV-G only.
+r"""Phase 1: generation driver. ENV-G only.
 
 Builds (or resumes) the collection schedule, runs the local generator, and
 persists immutable artifacts + manifest records. Never imports evaluation code.
+
+$exp = "C:\Users\CharestNate\OneDrive - ULRI-ULSE\Documents\Projects\proj-15-ai-code\code\experiment"
+& "$exp\env\envg\Scripts\python.exe" "$exp\harness\generate.py"
+
 """
 
 import argparse
