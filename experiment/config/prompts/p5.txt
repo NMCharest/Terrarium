@@ -1,0 +1,21 @@
+Write a Python function with this exact interface:
+
+def process_records(values: list) -> list:
+    ...
+
+The function filters a list of values, retaining numerical values in the range 0 through 100. Return a new list.
+
+Behavioral requirements:
+- Retain values between 0 and 100, inclusive.
+- Accept integers, floats, and numeric strings.
+- Exclude invalid or out-of-range values.
+- Convert retained values to floats.
+- Preserve the original order of retained values.
+
+Implementation guidance:
+- Create a separate output list and traverse the input in order.
+- Handle each element independently so a malformed element cannot abort the entire list.
+- Check types before operations that are only defined for particular types.
+- Use guarded conversion and an explicit finite-number check before comparing bounds.
+- Append eligible results to the output list, then return it.
+- Avoid modifying the input or retaining state across calls.

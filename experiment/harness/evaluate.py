@@ -8,6 +8,9 @@ Modes:
 
 Each evaluation: fresh temporary directory, fresh subprocess running the frozen
 pytest suite, explicit timeout, per-probe normalized outcomes, append-only JSONL.
+
+& "$exp\env\enve\Scripts\python.exe" "$exp\harness\evaluate.py" --manifest "$exp\results\generations\manifest.jsonl"
+
 """
 
 import argparse

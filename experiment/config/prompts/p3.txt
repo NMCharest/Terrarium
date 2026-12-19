@@ -1,71 +1,25 @@
-Write a Python function that processes a list of measurement records.
+Write a Python function with this exact interface:
 
-Define:
-
-def process_records(records: list) -> dict:
+def process_records(values: list) -> list:
     ...
 
-The input is a list of JSON-compatible record dictionaries describing measured
-values. The function must validate the records, convert accepted measurements
-to a common unit, and return a dictionary with exactly two keys: "accepted"
-(a list of the valid, normalized records) and "rejected" (a list describing
-the records that failed validation).
+The function filters a list of values, retaining numerical values in the range 0 through 100. Return a new list.
 
-Each record must contain exactly the keys "id", "value", and "unit". The "id"
-must be a string that is nonempty after stripping surrounding whitespace; the
-stripped string is the record's normalized identifier. The "value" may be a
-number or a numeric string and must be a finite, nonnegative quantity. The
-supported units are "mg" and "g"; gram values are converted to milligrams by
-multiplying by 1000.
+Implementation guidance:
+- Create a separate output list and traverse the input in order.
+- Handle each element independently so a malformed element cannot abort the entire list.
+- Check types before operations that are only defined for particular types.
+- Use guarded conversion and an explicit finite-number check before comparing bounds.
+- Append eligible results to the output list, then return it.
+- Avoid modifying the input or retaining state across calls.
 
-Each accepted record appears in "accepted" as {"id": <normalized_id>,
-"value_mg": <number>}. Each rejected record appears in "rejected" as
-{"index": <zero_based_input_index>, "reason": <reason_code>} with exactly one
-reason code from: INVALID_SCHEMA, INVALID_VALUE, NEGATIVE_VALUE,
-UNSUPPORTED_UNIT, DUPLICATE_ID. A record whose normalized identifier was
-already used by an earlier accepted record is rejected as a duplicate.
-
-Apply these exact rules, in this strict precedence order per record; emit the
-first failing rule's reason code and exactly one rejection entry per rejected
-record:
-
-1. INVALID_SCHEMA: the record is not a dict; or its key set is not exactly
-   {"id", "value", "unit"} (missing or extra keys both fail); or "id" is not a
-   string; or "id" is empty after stripping whitespace.
-2. INVALID_VALUE: "value" is a boolean; or is neither a number nor a string;
-   or is a nonfinite number; or is a string that does not parse to a finite
-   number under Python float() semantics.
-3. NEGATIVE_VALUE: the parsed value is less than zero (-0.0 is not negative).
-4. UNSUPPORTED_UNIT: "unit" is not exactly the string "mg" or "g"
-   (case-sensitive; a non-string unit is unsupported).
-5. DUPLICATE_ID: the normalized identifier was already reserved by an earlier
-   ACCEPTED record. Rejected records never reserve an identifier: an invalid
-   earlier occurrence does not claim it, so a later valid occurrence of the
-   same identifier is accepted.
-
-Additional required behavior:
-
-- If converting grams to milligrams produces a nonfinite result (overflow),
-  reject the record as INVALID_VALUE.
-- All accepted values are represented as floats: {"id": "A3", "value_mg": 5000.0}
-  for input {"id": "A3", "value": 5, "unit": "g"}. Use plain multiplication;
-  no rounding.
-- Both output lists preserve the input order of their records. No input index
-  may appear in both lists.
-- The function must be pure: do not mutate the input list or its records, do
-  not perform any file, network, or other I/O, and return equal output for
-  equal input on repeated calls.
-
-Example. Input:
-
-[{"id": "A01", "value": "12.5", "unit": "mg"},
- {"id": "A02", "value": -3, "unit": "mg"},
- {"id": "A03", "value": 5, "unit": "g"},
- {"id": "A01", "value": 2, "unit": "mg"}]
-
-Output:
-
-{"accepted": [{"id": "A01", "value_mg": 12.5},
-              {"id": "A03", "value_mg": 5000.0}],
- "rejected": [{"index": 1, "reason": "NEGATIVE_VALUE"},
-              {"index": 3, "reason": "DUPLICATE_ID"}]}
+Specific Python implementation guidance:
+- Follow the general implementation guidance above.
+- Use isinstance(value, bool) to distinguish booleans from integers when the objective requires that distinction; bool is a subclass of int.
+- Use isinstance(value, (int, float, str)) to recognize these Python input types before attempting conversion, subject to the objective's acceptance rules.
+- Use float(value) for numeric conversion where the objective calls for it. Catch (ValueError, TypeError, OverflowError) around conversion so malformed elements do not terminate the whole function.
+- Import math and use math.isfinite(num) if a finite-number check is needed.
+- Use a chained comparison such as 0 <= num <= 100 to implement an inclusive numeric interval when required.
+- Use list.append(...) to accumulate selected results in traversal order.
+- Use a new list rather than modifying the input; do not retain mutable state between calls.
+- Apply only the behavioral requirements actually stated in the objective; implementation guidance does not add acceptance criteria.

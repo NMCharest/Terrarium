@@ -1,0 +1,32 @@
+Write a Python function with this exact interface:
+
+def process_records(values: list) -> list:
+    ...
+
+The function filters a list of values, retaining numerical values in the range 0 through 100. Return a new list.
+
+Behavioral requirements:
+- Retain values between 0 and 100, inclusive.
+- Accept integers, floats, and numeric strings.
+- Exclude invalid or out-of-range values.
+- Convert retained values to floats.
+- Preserve the original order of retained values.
+
+Implementation guidance:
+- Create a separate output list and traverse the input in order.
+- Handle each element independently so a malformed element cannot abort the entire list.
+- Check types before operations that are only defined for particular types.
+- Use guarded conversion and an explicit finite-number check before comparing bounds.
+- Append eligible results to the output list, then return it.
+- Avoid modifying the input or retaining state across calls.
+
+Specific Python implementation guidance:
+- Follow the general implementation guidance above.
+- Use isinstance(value, bool) to distinguish booleans from integers when the objective requires that distinction; bool is a subclass of int.
+- Use isinstance(value, (int, float, str)) to recognize these Python input types before attempting conversion, subject to the objective's acceptance rules.
+- Use float(value) for numeric conversion where the objective calls for it. Catch (ValueError, TypeError, OverflowError) around conversion so malformed elements do not terminate the whole function.
+- Import math and use math.isfinite(num) if a finite-number check is needed.
+- Use a chained comparison such as 0 <= num <= 100 to implement an inclusive numeric interval when required.
+- Use list.append(...) to accumulate selected results in traversal order.
+- Use a new list rather than modifying the input; do not retain mutable state between calls.
+- Apply only the behavioral requirements actually stated in the objective; implementation guidance does not add acceptance criteria.

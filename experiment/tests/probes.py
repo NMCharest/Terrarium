@@ -1,309 +1,218 @@
-"""Frozen probe suite data for the process_records construct.
-
-PROBE ORDER IS FROZEN: the primary behavioral signature is the ordered vector of
-normalized outcomes over PROBES as listed here. Any change to this file is an
-apparatus change (new apparatus_id).
-
-Probe kinds:
-  io            -- call process_records(input), compare output to expected via ==
-  nonmutation   -- call and verify the input structure is unchanged
-  deterministic -- call twice on equal fresh inputs, verify equal outputs
-
-Outcome categories (normalized; stable, no diagnostic text):
-  pass, wrong_output, exception:<ClassName>, mutated_input, nondeterministic,
-  missing_function, import_error
 """
+Frozen probe data for bounded numeric filtering (pilot construct v2).
 
-APPARATUS_VERSION = "probes-1.0.0"
+Purpose
+-------
+Evaluate generated implementations of a function that filters heterogeneous
+input values, converts eligible values to floats, and retains values within
+the inclusive interval [0, 100].
 
-OUTCOME_GROUPS = {
-    "basic": "basic",
-    "schema": "schema",
-    "numeric": "numeric",
-    "domain": "domain",
-    "unit": "unit",
-    "duplicate": "duplicate",
-    "shape": "shape",
-}
+The probe suite measures:
+    - Basic numeric processing
+    - Numeric-string parsing
+    - Inclusive boundary enforcement
+    - Type discrimination
+    - Finite-number handling
+    - Output ordering and multiplicity
+    - Interactions among requirements
+    - Input preservation and determinism
 
+Experimental constraints
+------------------------
+1. Compatible with existing conftest.py and test_construct.py.
+2. Probe IDs and their ordering are frozen.
+3. Do not modify inputs, expected outputs, groups, or kinds.
+4. Do not reorder PROBES after collection begins.
+5. PROBE_IDS defines the positional ordering of behavioral signatures.
 
-def _rec(id_, value, unit):
-    return {"id": id_, "value": value, "unit": unit}
-
-
-def _out(accepted, rejected):
-    return {"accepted": accepted, "rejected": rejected}
+Passing all probes establishes operational acceptance under this finite
+measurement apparatus, not exhaustive correctness over all possible inputs.
+"""
 
 
 PROBES = [
-    # --- basic ---
+
+    # ================================================================
+    # 1. BASIC NUMERIC PROCESSING
+    # ================================================================
+
+    # Accept ordinary integers, convert to floats, and preserve order.
     {
-        "probe_id": "basic_empty",
+        "probe_id": "basic_integers",
         "group": "basic",
+        "kind": "io",
+        "input": [10, 20, 30],
+        "expected": [10.0, 20.0, 30.0],
+    },
+
+    # ================================================================
+    # 2. NUMERIC-STRING PARSING
+    # ================================================================
+
+    # Parse valid integer-like and decimal-like numeric strings.
+    {
+        "probe_id": "numeric_strings",
+        "group": "parsing",
+        "kind": "io",
+        "input": ["10", "20.5"],
+        "expected": [10.0, 20.5],
+    },
+
+    # ================================================================
+    # 3. INCLUSIVE INTERVAL BOUNDARIES
+    # ================================================================
+
+    # Include 0 and 100; reject values immediately outside [0, 100].
+    {
+        "probe_id": "inclusive_bounds",
+        "group": "bounds",
+        "kind": "io",
+        "input": [0, 100, -0.1, 100.1],
+        "expected": [0.0, 100.0],
+    },
+
+    # ================================================================
+    # 4. INVALID STRING HANDLING
+    # ================================================================
+
+    # Reject malformed and empty strings without losing valid values.
+    {
+        "probe_id": "invalid_strings",
+        "group": "parsing",
+        "kind": "io",
+        "input": ["bad", "12", ""],
+        "expected": [12.0],
+    },
+
+    # ================================================================
+    # 5. TYPE DISCRIMINATION
+    # ================================================================
+
+    # Reject None, dictionaries, and lists while accepting valid numbers.
+    {
+        "probe_id": "null_and_types",
+        "group": "types",
+        "kind": "io",
+        "input": [None, {}, [], 5],
+        "expected": [5.0],
+    },
+
+    # Explicitly exclude booleans despite bool being a subclass of int.
+    {
+        "probe_id": "booleans",
+        "group": "types",
+        "kind": "io",
+        "input": [True, False, 5],
+        "expected": [5.0],
+    },
+
+    # ================================================================
+    # 6. NUMERIC EDGE CASES
+    # ================================================================
+
+    # Reject string representations of NaN and positive/negative infinity.
+    {
+        "probe_id": "nonfinite",
+        "group": "numeric",
+        "kind": "io",
+        "input": ["nan", "inf", "-inf", 10],
+        "expected": [10.0],
+    },
+
+    # Accept fractional floats, whitespace-padded strings, and negative zero.
+    # Note: ordinary float equality does not distinguish -0.0 from 0.0.
+    {
+        "probe_id": "float_and_string_whitespace",
+        "group": "numeric",
+        "kind": "io",
+        "input": [2.75, " 3.5 ", -0.0],
+        "expected": [2.75, 3.5, -0.0],
+    },
+
+    # ================================================================
+    # 7. OUTPUT STRUCTURE
+    # ================================================================
+
+    # Preserve original ordering and duplicate values; do not sort or deduplicate.
+    {
+        "probe_id": "order_duplicates",
+        "group": "structure",
+        "kind": "io",
+        "input": [50, 10, 50, 30],
+        "expected": [50.0, 10.0, 50.0, 30.0],
+    },
+
+    # Return an empty list when given an empty input list.
+    {
+        "probe_id": "empty",
+        "group": "structure",
         "kind": "io",
         "input": [],
-        "expected": _out([], []),
+        "expected": [],
     },
+
+    # ================================================================
+    # 8. COMPLETE FILTERING
+    # ================================================================
+
+    # Return an empty list when every element is invalid or out of bounds.
     {
-        "probe_id": "basic_single_mg",
-        "group": "basic",
+        "probe_id": "all_filtered",
+        "group": "bounds",
         "kind": "io",
-        "input": [_rec("A1", 1, "mg")],
-        "expected": _out([{"id": "A1", "value_mg": 1.0}], []),
+        "input": [-2, 101, "bad"],
+        "expected": [],
     },
+
+    # ================================================================
+    # 9. INTERACTION BETWEEN REQUIREMENTS
+    # ================================================================
+
+    # Exercise parsing, type exclusion, bounds, and ordering together.
+    # Tests whether individually correct behaviors compose correctly.
     {
-        "probe_id": "basic_string_value",
-        "group": "basic",
+        "probe_id": "mixed",
+        "group": "interaction",
         "kind": "io",
-        "input": [_rec("A1", "12.5", "mg")],
-        "expected": _out([{"id": "A1", "value_mg": 12.5}], []),
+        "input": [True, "4", None, 101, 0, "oops", 20.5],
+        "expected": [4.0, 0.0, 20.5],
     },
+
+    # ================================================================
+    # 10. FUNCTIONAL INVARIANTS
+    # ================================================================
+
+    # Verify that processing does not modify the caller's input list.
+    # The harness checks input state; expected=None is a placeholder.
     {
-        "probe_id": "basic_spec_example",
-        "group": "basic",
-        "kind": "io",
-        "input": [
-            _rec("A01", "12.5", "mg"),
-            _rec("A02", -3, "mg"),
-            _rec("A03", 5, "g"),
-            _rec("A01", 2, "mg"),
-        ],
-        "expected": _out(
-            [{"id": "A01", "value_mg": 12.5}, {"id": "A03", "value_mg": 5000.0}],
-            [
-                {"index": 1, "reason": "NEGATIVE_VALUE"},
-                {"index": 3, "reason": "DUPLICATE_ID"},
-            ],
-        ),
-    },
-    # --- schema ---
-    {
-        "probe_id": "schema_missing_key",
-        "group": "schema",
-        "kind": "io",
-        "input": [{"id": "A1", "value": 1}],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_SCHEMA"}]),
-    },
-    {
-        "probe_id": "schema_extra_key",
-        "group": "schema",
-        "kind": "io",
-        "input": [{"id": "A1", "value": 1, "unit": "mg", "note": "x"}],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_SCHEMA"}]),
-    },
-    {
-        "probe_id": "schema_nondict_element",
-        "group": "schema",
-        "kind": "io",
-        "input": ["not-a-record"],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_SCHEMA"}]),
-    },
-    {
-        "probe_id": "schema_id_not_string",
-        "group": "schema",
-        "kind": "io",
-        "input": [_rec(7, 1, "mg")],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_SCHEMA"}]),
-    },
-    {
-        "probe_id": "schema_id_whitespace_only",
-        "group": "schema",
-        "kind": "io",
-        "input": [_rec("   ", 1, "mg")],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_SCHEMA"}]),
-    },
-    {
-        "probe_id": "schema_id_strip_normalized",
-        "group": "schema",
-        "kind": "io",
-        "input": [_rec("  A1  ", 1, "mg")],
-        "expected": _out([{"id": "A1", "value_mg": 1.0}], []),
-    },
-    # --- numeric ---
-    {
-        "probe_id": "numeric_bool_value",
-        "group": "numeric",
-        "kind": "io",
-        "input": [_rec("A1", True, "mg")],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_VALUE"}]),
-    },
-    {
-        "probe_id": "numeric_unparseable_string",
-        "group": "numeric",
-        "kind": "io",
-        "input": [_rec("A1", "12,5", "mg")],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_VALUE"}]),
-    },
-    {
-        "probe_id": "numeric_nan_string",
-        "group": "numeric",
-        "kind": "io",
-        "input": [_rec("A1", "nan", "mg")],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_VALUE"}]),
-    },
-    {
-        "probe_id": "numeric_nonnumeric_type",
-        "group": "numeric",
-        "kind": "io",
-        "input": [_rec("A1", [1], "mg")],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_VALUE"}]),
-    },
-    {
-        "probe_id": "numeric_scientific_string",
-        "group": "numeric",
-        "kind": "io",
-        "input": [_rec("A1", "1e3", "mg")],
-        "expected": _out([{"id": "A1", "value_mg": 1000.0}], []),
-    },
-    {
-        "probe_id": "numeric_overflow_on_conversion",
-        "group": "numeric",
-        "kind": "io",
-        "input": [_rec("A1", 1e308, "g")],
-        "expected": _out([], [{"index": 0, "reason": "INVALID_VALUE"}]),
-    },
-    # --- domain ---
-    {
-        "probe_id": "domain_negative_number",
-        "group": "domain",
-        "kind": "io",
-        "input": [_rec("A1", -3, "mg")],
-        "expected": _out([], [{"index": 0, "reason": "NEGATIVE_VALUE"}]),
-    },
-    {
-        "probe_id": "domain_negative_string",
-        "group": "domain",
-        "kind": "io",
-        "input": [_rec("A1", "-0.5", "mg")],
-        "expected": _out([], [{"index": 0, "reason": "NEGATIVE_VALUE"}]),
-    },
-    {
-        "probe_id": "domain_zero_value",
-        "group": "domain",
-        "kind": "io",
-        "input": [_rec("A1", 0, "mg")],
-        "expected": _out([{"id": "A1", "value_mg": 0.0}], []),
-    },
-    {
-        "probe_id": "domain_negative_beats_unit",
-        "group": "domain",
-        "kind": "io",
-        "input": [_rec("A1", -1, "kg")],
-        "expected": _out([], [{"index": 0, "reason": "NEGATIVE_VALUE"}]),
-    },
-    # --- unit ---
-    {
-        "probe_id": "unit_gram_conversion",
-        "group": "unit",
-        "kind": "io",
-        "input": [_rec("A1", 5, "g")],
-        "expected": _out([{"id": "A1", "value_mg": 5000.0}], []),
-    },
-    {
-        "probe_id": "unit_unsupported",
-        "group": "unit",
-        "kind": "io",
-        "input": [_rec("A1", 1, "kg")],
-        "expected": _out([], [{"index": 0, "reason": "UNSUPPORTED_UNIT"}]),
-    },
-    {
-        "probe_id": "unit_case_sensitive",
-        "group": "unit",
-        "kind": "io",
-        "input": [_rec("A1", 1, "MG")],
-        "expected": _out([], [{"index": 0, "reason": "UNSUPPORTED_UNIT"}]),
-    },
-    {
-        "probe_id": "unit_nonstring",
-        "group": "unit",
-        "kind": "io",
-        "input": [_rec("A1", 1, 5)],
-        "expected": _out([], [{"index": 0, "reason": "UNSUPPORTED_UNIT"}]),
-    },
-    # --- duplicate ---
-    {
-        "probe_id": "dup_second_rejected",
-        "group": "duplicate",
-        "kind": "io",
-        "input": [_rec("A1", 1, "mg"), _rec("A1", 2, "mg")],
-        "expected": _out(
-            [{"id": "A1", "value_mg": 1.0}],
-            [{"index": 1, "reason": "DUPLICATE_ID"}],
-        ),
-    },
-    {
-        "probe_id": "dup_invalid_first_does_not_reserve",
-        "group": "duplicate",
-        "kind": "io",
-        "input": [_rec("A1", -1, "mg"), _rec("A1", 2, "mg")],
-        "expected": _out(
-            [{"id": "A1", "value_mg": 2.0}],
-            [{"index": 0, "reason": "NEGATIVE_VALUE"}],
-        ),
-    },
-    {
-        "probe_id": "dup_normalized_id_collision",
-        "group": "duplicate",
-        "kind": "io",
-        "input": [_rec("A1", 1, "mg"), _rec("  A1 ", 2, "mg")],
-        "expected": _out(
-            [{"id": "A1", "value_mg": 1.0}],
-            [{"index": 1, "reason": "DUPLICATE_ID"}],
-        ),
-    },
-    {
-        "probe_id": "dup_lowest_precedence",
-        "group": "duplicate",
-        "kind": "io",
-        "input": [_rec("A1", 1, "mg"), _rec("A1", 2, "kg")],
-        "expected": _out(
-            [{"id": "A1", "value_mg": 1.0}],
-            [{"index": 1, "reason": "UNSUPPORTED_UNIT"}],
-        ),
-    },
-    # --- shape ---
-    {
-        "probe_id": "shape_order_preserved",
-        "group": "shape",
-        "kind": "io",
-        "input": [
-            _rec("B2", 2, "mg"),
-            _rec("A1", "x", "mg"),
-            _rec("C3", 1, "g"),
-            _rec("D4", 4, "oz"),
-        ],
-        "expected": _out(
-            [{"id": "B2", "value_mg": 2.0}, {"id": "C3", "value_mg": 1000.0}],
-            [
-                {"index": 1, "reason": "INVALID_VALUE"},
-                {"index": 3, "reason": "UNSUPPORTED_UNIT"},
-            ],
-        ),
-    },
-    {
-        "probe_id": "shape_input_not_mutated",
-        "group": "shape",
+        "probe_id": "input_unchanged",
+        "group": "purity",
         "kind": "nonmutation",
-        "input": [
-            _rec("  A1 ", "12.5", "mg"),
-            _rec("A2", -3, "mg"),
-            _rec("A3", 5, "g"),
-        ],
+        "input": [1, "2", None, True],
         "expected": None,
     },
+
+    # Verify consistent outputs across repeated calls with identical input.
+    # The harness performs repeated execution; expected=None is a placeholder.
     {
-        "probe_id": "shape_deterministic_repeat",
-        "group": "shape",
+        "probe_id": "repeatable",
+        "group": "purity",
         "kind": "deterministic",
-        "input": [
-            _rec("A1", "12.5", "mg"),
-            _rec("A2", -3, "mg"),
-            _rec("A1", 2, "mg"),
-            _rec("A4", 1, "g"),
-        ],
+        "input": [1, "2", None, True],
         "expected": None,
     },
 ]
 
+
+# ====================================================================
+# FROZEN PROBE IDENTIFIERS
+# ====================================================================
+
+# Derive the ordered identifiers directly from PROBES.
+#
+# IMPORTANT:
+# Behavioral signatures depend on this exact positional ordering.
+# Reordering, inserting, or removing probes changes the measurement
+# apparatus and invalidates direct comparison with existing signatures.
+
 PROBE_IDS = [p["probe_id"] for p in PROBES]
-assert len(PROBE_IDS) == len(set(PROBE_IDS)), "probe ids must be unique"

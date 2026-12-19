@@ -1,5 +1,5 @@
 {
-  "_status": "PROVISIONAL - sampling values, timeout, and n_per_condition are not frozen until investigator approval (UI-4', UI-6, UI-7)",
+  "_status": "ACCEPTED - First Pilot Study of Terrarium Setup",
   "generator": {
     "model_id": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
     "model_revision": "1f629da0c8bed16b9e50cee91c70693650e66c35",
@@ -8,7 +8,7 @@
     "runtime_binary": "runtime/llama.cpp-b13019/llama-server.exe",
     "runtime_version": "llama.cpp/b13019 win-cuda-12.4-x64",
     "server_port": 8731,
-    "n_ctx": 4096,
+    "n_ctx": 8142,
     "n_gpu_layers": 999,
     "temperature": 0.7,
     "top_p": 0.95,
@@ -17,8 +17,8 @@
     "system_prompt": "You are a careful Python programmer. Reply with exactly one complete Python source file inside a single fenced ```python code block. Use only the Python standard library. Do not include any text outside the code block."
   },
   "collection": {
-    "n_per_condition": 20,
-    "conditions": ["P1", "P2", "P3"]
+    "n_per_condition": 2000,
+    "conditions": ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9"]
   },
   "evaluation": {
     "timeout_seconds": 30
